@@ -1,6 +1,8 @@
 package errx_test
 
 import (
+	"errors"
+	"io"
 	"testing"
 
 	"github.com/axion-box/axion-errx/pkgs/errx"
@@ -32,6 +34,7 @@ func TestCoreErrorCodes(t *testing.T) {
 		{name: "upstream_disconnected", typ: errx.UpstreamDisconnected, code: 1015},
 		{name: "upstream_quota_exhausted", typ: errx.UpstreamQuotaExhausted, code: 1016},
 		{name: "execution_skipped", typ: errx.ExecutionSkipped, code: 1017},
+		{name: "eof", typ: errx.EOF, code: 1100},
 	}
 
 	for _, tc := range cases {
@@ -73,6 +76,7 @@ func TestCoreErrorsCrossMatchWithIsOfType(t *testing.T) {
 		{name: "upstream_disconnected", typ: errx.UpstreamDisconnected},
 		{name: "upstream_quota_exhausted", typ: errx.UpstreamQuotaExhausted},
 		{name: "execution_skipped", typ: errx.ExecutionSkipped},
+		{name: "eof", typ: errx.EOF},
 	}
 
 	for _, source := range cases {
@@ -91,6 +95,14 @@ func TestCoreErrorsCrossMatchWithIsOfType(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestEOFWrapPreservesIOCause(t *testing.T) {
+	t.Parallel()
+	source := errx.EOF.Wrap(io.EOF, "")
+	if !errors.Is(source, io.EOF) || errx.Code(source) != 1100 || source.Message() != "EOF" {
+		t.Fatalf("unexpected EOF wrapper: %v", source)
 	}
 }
 

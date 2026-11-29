@@ -148,11 +148,13 @@ func main() {
 | `bad_request_body` | `1014` |
 | `upstream_disconnected` | `1015` |
 | `upstream_quota_exhausted` | `1016` |
+| `eof` | `1100` |
 
 其中：
 
 - `errx.NotImplemented` 是 `errx.UnsupportedOperation` 的别名
 - `errx.UpstreamDisconnected` 只表示外部系统未发送可解释错误终态便断开；上游已经发送的错误应保留其原始分类
+- `errx.EOF` 表示仍应存在的输入流在读取时到达 `io.EOF`。实时连接中的 EOF 是断开，跨服务保留 `1100` 与正文 `EOF`。正常读完有限数据无需转换为 errx。
 - `errx.UpstreamQuotaExhausted` 只表示可用上游账号池配额已经耗尽；它不表示用户积分不足、普通平台过载、未知限流或瞬时网络失败
 - 这些类型适合放在共享层复用，不适合承载某个业务仓库私有语义
 

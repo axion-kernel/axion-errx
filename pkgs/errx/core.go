@@ -57,4 +57,7 @@ var (
 
 	// ExecutionSkipped 表示上游明确要求跳过本次执行，不应作为暂时故障重试。
 	ExecutionSkipped = NewType("execution_skipped", 1017)
+
+	// EOF 表示仍应可读的数据流到达 io.EOF。
+	EOF = NewType("eof", 1100)
 )
