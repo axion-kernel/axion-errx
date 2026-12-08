@@ -60,4 +60,7 @@ var (
 
 	// NoChange 表示操作正常完成且没有变更。
 	NoChange = NewType("no_change", 1018, 200)
+
+	// EOF 表示仍应可读的数据流到达 io.EOF。
+	EOF = NewType("eof", 1100, 502)
 )

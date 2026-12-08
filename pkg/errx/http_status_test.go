@@ -58,7 +58,7 @@ func TestSharedHttpStatus(t *testing.T) {
 		{errx.IllegalState, 409}, {errx.IllegalFormat, 400}, {errx.ExternalError, 502},
 		{errx.InitializationFailed, 500}, {errx.MethodNotAllowed, 405}, {errx.BadRequestBody, 400},
 		{errx.UpstreamDisconnected, 502}, {errx.UpstreamQuotaExhausted, 429}, {errx.ExecutionSkipped, 409},
-		{errx.NoChange, 200},
+		{errx.NoChange, 200}, {errx.EOF, 502},
 	}
 	// 测试交互与验证答案：每个类型创建实例后核对所有读取入口。
 	for _, test := range cases {

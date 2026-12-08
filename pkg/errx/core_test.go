@@ -1,6 +1,8 @@
 package errx_test
 
 import (
+	"errors"
+	"io"
 	"testing"
 
 	"github.com/axion-kernel/axion-errx/pkg/errx"
@@ -44,6 +46,7 @@ func TestCoreErrorCodes(t *testing.T) {
 		{name: "upstream_quota_exhausted", typ: errx.UpstreamQuotaExhausted, code: 1016},
 		{name: "execution_skipped", typ: errx.ExecutionSkipped, code: 1017},
 		{name: "no_change", typ: errx.NoChange, code: 1018},
+		{name: "eof", typ: errx.EOF, code: 1100},
 	}
 
 	// 测试交互：逐个类型读取公开身份。
@@ -102,6 +105,7 @@ func TestCoreErrorsCrossMatchWithIsOfType(t *testing.T) {
 		{name: "upstream_quota_exhausted", typ: errx.UpstreamQuotaExhausted},
 		{name: "execution_skipped", typ: errx.ExecutionSkipped},
 		{name: "no_change", typ: errx.NoChange},
+		{name: "eof", typ: errx.EOF},
 	}
 
 	// 测试交互：为每个来源构造错误，再遍历所有判别目标。
@@ -125,6 +129,24 @@ func TestCoreErrorsCrossMatchWithIsOfType(t *testing.T) {
 	}
 
 	// 测试收尾：构造的错误均为内存对象，没有外部资源。
+}
+
+// TestEOFWrapPreservesIOCause 验证传输错误保留原始 EOF。
+//
+// 要做什么：
+// - 保留流读取中断的原因和共享错误身份。
+//
+// 具体怎么做：
+// - 用共享 EOF 类型包装 io.EOF，再读取原因、业务码和文案。
+//
+// 输出什么：
+// - 原始原因仍然可匹配，业务码为 1100，文案为 EOF。
+func TestEOFWrapPreservesIOCause(t *testing.T) {
+	t.Parallel()
+	source := errx.EOF.Wrap(io.EOF, "")
+	if !errors.Is(source, io.EOF) || errx.Code(source) != 1100 || source.Message() != "EOF" {
+		t.Fatalf("unexpected EOF wrapper: %v", source)
+	}
 }
 
 // TestNotImplementedAliasesUnsupportedOperation 验证未实现类型保留别名身份。
